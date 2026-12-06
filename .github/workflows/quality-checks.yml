@@ -1,4 +1,4 @@
-name: Assignment 13 Quality Checks
+name: Assignment 14 Portfolio Checks
 
 on:
   push:
@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   quality:
-    name: Quality checks and production build
+    name: Portfolio checks and Docker verification
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     env:
       CI: 'true'
@@ -34,5 +34,43 @@ jobs:
       - name: Run formatting, lint, TypeScript, and tests
         run: npm run check
 
-      - name: Build production React application
+      - name: Build production portfolio
         run: npm run build
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      - name: Build production Docker image
+        run: docker build -t gatus_cyrus_assignment14 .
+
+      - name: Start portfolio container
+        run: |
+          docker run -d -p 5575:80 \
+            --name gatus_cyrus_coding_assignment14 \
+            gatus_cyrus_assignment14
+
+      - name: Verify website and project assets
+        run: |
+          curl --fail --retry 10 --retry-connrefused --retry-delay 2 \
+            http://127.0.0.1:5575/ -o /tmp/portfolio.html
+          grep -q 'id="root"' /tmp/portfolio.html
+
+          for asset in cg-logo.png projects/good-baker.png projects/sifted-brewery.png projects/street-closures.png projects/kanto-pokedex.png projects/cybuild.png; do
+            curl --fail --silent --show-error \
+              "http://127.0.0.1:5575/images/$asset" \
+              -o /tmp/portfolio-asset
+            cmp "public/images/$asset" /tmp/portfolio-asset
+          done
+
+      - name: Verify required working directory
+        run: |
+          test "$(docker exec gatus_cyrus_coding_assignment14 pwd)" \
+            = "/gatus_cyrus_final_site"
+
+      - name: Show container logs
+        if: always()
+        run: docker logs gatus_cyrus_coding_assignment14 || true
+
+      - name: Remove test container
+        if: always()
+        run: docker rm -f gatus_cyrus_coding_assignment14 || true

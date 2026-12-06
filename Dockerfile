@@ -1,6 +1,6 @@
 FROM node:24-alpine AS build
 
-WORKDIR /gatus_cyrus_ui_garden_build_checks
+WORKDIR /gatus_cyrus_final_site
 
 ENV HUSKY=0
 ENV CI=true
@@ -14,10 +14,10 @@ RUN npm run build
 
 FROM nginx:stable-alpine
 
-WORKDIR /gatus_cyrus_ui_garden_build_checks
+WORKDIR /gatus_cyrus_final_site
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /gatus_cyrus_ui_garden_build_checks/build ./
+COPY --from=build /gatus_cyrus_final_site/build ./
 
 EXPOSE 80
 

@@ -1,30 +1,37 @@
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { projects } from './portfolio/projects';
+import { fireEvent, render, screen } from '@testing-library/react';
 import App from './App';
 
-test('showcase toggle disables and re-enables the form components', () => {
+beforeEach(() => {
+  window.history.replaceState(null, '', '/');
+  jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+test('shows basic information and navigation', () => {
   render(<App />);
+  expect(screen.getByRole('heading', { name: 'Hi, I’m Cyrus.' })).toBeVisible();
+  expect(
+    screen.getByRole('navigation', { name: 'Main navigation' }),
+  ).toBeVisible();
+});
 
-  const button = screen.getByRole('button', { name: 'Try the button' });
-  const toggle = screen.getByRole('checkbox', {
-    name: 'Disable all showcase components',
-  });
+test('opens the Work page and shows project links', () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Explore my work' }));
+  expect(screen.getByRole('heading', { name: 'Work' })).toBeVisible();
+  expect(
+    screen.getAllByRole('link', { name: 'View project on GitHub' }),
+  ).toHaveLength(projects.length);
+});
 
-  userEvent.click(button);
-  expect(screen.getByRole('status')).toHaveTextContent('Button clicks: 1');
-
-  userEvent.click(toggle);
-  expect(button).toBeDisabled();
-  expect(screen.getByRole('combobox')).toBeDisabled();
-  screen.getAllByRole('radio').forEach((radio) => {
-    expect(radio).toBeDisabled();
-  });
-
-  userEvent.click(button);
-  expect(screen.getByRole('status')).toHaveTextContent('Button clicks: 1');
-
-  userEvent.click(toggle);
-  expect(button).toBeEnabled();
-  userEvent.click(button);
-  expect(screen.getByRole('status')).toHaveTextContent('Button clicks: 2');
+test('opens developer setup from navigation', () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('link', { name: 'Developer Setup' }));
+  expect(screen.getByRole('heading', { name: 'VS Code' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Terminal' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Editor font' })).toBeVisible();
 });

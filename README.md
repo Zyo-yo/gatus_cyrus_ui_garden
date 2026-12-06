@@ -1,197 +1,324 @@
-# Assignment 13: UI Component Library with Build Checks
+# Assignment 14: Coursework Portfolio
 
-**Student:** Cyrus Gatus
+**Student:** Cyrus Jade Gatus
 
-This assignment extends the React component library from Assignment 12
-with automated code quality checks.
+A multi-page portfolio built with Create React App, TypeScript, and the
+reusable component library developed in Assignments 12 and 13.
 
-## Assignment 13 location
+## Submission branch
 
-Repository:
-https://github.com/Zyo-yo/gatus_cyrus_ui_garden
+https://github.com/Zyo-yo/gatus_cyrus_ui_garden/tree/assignment14
 
-Assignment branch:
-https://github.com/Zyo-yo/gatus_cyrus_ui_garden/tree/assignment13
+Use the assignment14 branch for this submission.
+Earlier assignment branches contain different Docker configurations.
 
-Use the assignment13 branch. The master branch contains the earlier
-Assignment 12 version until changes are merged.
+## Instructor quick start
 
-## Requirements implemented
+Requirements:
 
-| Requirement                 | Implementation                                                |
-| --------------------------- | ------------------------------------------------------------- |
-| Production CRA application  | React Scripts production build served by Nginx                |
-| Website address             | http://localhost:8018 or http://127.0.0.1:8018                |
-| Container name              | gatus_cyrus_coding_assignment13                               |
-| Working directory           | /gatus_cyrus_ui_garden_build_checks                           |
-| Prettier check              | npm run format:check                                          |
-| ESLint check                | npm run lint                                                  |
-| Automated tests             | npm run test:ci                                               |
-| Additional TypeScript check | npm run typecheck                                             |
-| Local pre-commit checks     | Husky runs npm run check                                      |
-| Remote checks               | GitHub Actions runs npm run check on pushes and pull requests |
-| Build checks                | Docker and GitHub Actions also build the production app       |
+- Docker running with Linux-container support.
+- Internet access to download base images and npm packages during the build.
+- Host port 5575 available.
 
-## Instructor quick start: Docker
+No local Node.js, Ruby, PHP, or database installation is required to run
+the portfolio through Docker. Featured projects are described and linked;
+their separate application servers are not required.
 
-Prerequisites:
-
-- Docker installed and running with Linux-container support.
-- Internet access to download base images and npm dependencies.
-- An available host port 8018.
-
-Local Node.js, npm, and Storybook installations are not required
-for the Docker instructions.
-
-Clone the assignment branch:
+Clone the correct branch:
 
 ```bash
-git clone --branch assignment13 --single-branch https://github.com/Zyo-yo/gatus_cyrus_ui_garden.git
+git clone --branch assignment14 --single-branch https://github.com/Zyo-yo/gatus_cyrus_ui_garden.git
 cd gatus_cyrus_ui_garden
 ```
 
-Alternatively, download the ZIP from the assignment13 branch and extract it.
-Open a terminal in the directory containing Dockerfile and package.json.
-A ZIP download does not require Git to build the Docker image.
+Alternatively, download the ZIP from the assignment14 branch and extract it.
+Open a terminal in the folder containing Dockerfile and package.json.
 
-Build:
+Build the production image:
 
 ```bash
-docker build -t gatus_cyrus_assignment13 .
+docker build -t gatus_cyrus_assignment14 .
 ```
 
 Create and start the required container:
 
 ```bash
-docker run -d -p 8018:80 --name gatus_cyrus_coding_assignment13 gatus_cyrus_assignment13
+docker run -d -p 5575:80 --name gatus_cyrus_coding_assignment14 gatus_cyrus_assignment14
 ```
 
-Open http://localhost:8018.
+Open http://localhost:5575 or http://127.0.0.1:5575.
 
-The build installs dependencies from package-lock.json, runs quality
-checks and tests, and creates the production build inside Docker.
+### Port clarification
 
-Local node_modules, existing build output, and .git are excluded.
-No files outside the submitted project are required.
+The Assignment 14 instructions and Docker rubric specify port 5575.
+The README rubric row mentions 8083, which conflicts with those requirements.
+This project consistently uses 5575.
 
-The image uses standard Node and Nginx Linux images without a
-machine-specific CPU platform override. The clean build and runtime
-were verified on the student's machine; other devices have not yet
-been independently tested.
-
-## Verify the Docker requirements
+## Docker verification
 
 ```bash
-docker ps --filter name=gatus_cyrus_coding_assignment13
-docker exec gatus_cyrus_coding_assignment13 pwd
-curl -I http://127.0.0.1:8018
+docker ps --filter name=gatus_cyrus_coding_assignment14
+docker exec gatus_cyrus_coding_assignment14 pwd
+curl -I http://127.0.0.1:5575
 ```
 
-Expected:
+Expected results:
 
-- Container name: gatus_cyrus_coding_assignment13
-- Port mapping: 8018:80
-- Working directory: /gatus_cyrus_ui_garden_build_checks
-- HTTP response: 200 OK
+- Container: gatus_cyrus_coding_assignment14
+- Port mapping: 5575:80
+- Working directory: /gatus_cyrus_final_site
+- HTTP status: 200 OK
 
-Show production files and logs:
+View production files and server logs:
 
 ```bash
-docker exec gatus_cyrus_coding_assignment13 ls
-docker logs gatus_cyrus_coding_assignment13
+docker exec gatus_cyrus_coding_assignment14 ls
+docker logs gatus_cyrus_coding_assignment14
 ```
 
-## Stop, restart, and update Docker
+The build and these runtime settings were verified on the student's machine.
+Compatibility on another device depends on a functioning Docker installation
+and access to the required downloads.
 
-Stop:
+## How the Docker build works
+
+The Dockerfile uses two stages.
+
+1. Node installs dependencies from package-lock.json with npm ci.
+2. The build stage runs formatting, ESLint, TypeScript, and all tests.
+3. Create React App creates the optimized production files.
+4. Nginx serves those files from /gatus_cyrus_final_site.
+
+HUSKY=0 skips Git hook installation inside Docker.
+It does not skip the explicit npm run check command.
+
+.dockerignore excludes local dependencies, existing builds, coverage,
+and Git metadata. The image builds from the submitted source rather
+than relying on files generated on the student's machine.
+
+Images, the logo, and decorative artwork are stored in public/images
+and included in the production build.
+
+GitHub links and documentation links require an internet connection.
+The portfolio itself does not need the featured applications running.
+
+## Stop and restart
 
 ```bash
-docker stop gatus_cyrus_coding_assignment13
+docker stop gatus_cyrus_coding_assignment14
+docker start gatus_cyrus_coding_assignment14
 ```
 
-Restart the existing container:
+Use docker start for an existing container.
+Running docker run again with the same name produces a name conflict.
+
+## Rebuild after source changes
+
+Build the updated image:
 
 ```bash
-docker start gatus_cyrus_coding_assignment13
+docker build -t gatus_cyrus_assignment14 .
 ```
 
-Use docker start for an existing container. Repeating docker run with
-the same name produces a name conflict.
-
-After changing source, build a new image:
+Replace only this assignment container:
 
 ```bash
-docker build -t gatus_cyrus_assignment13 .
+docker stop gatus_cyrus_coding_assignment14
+docker rm gatus_cyrus_coding_assignment14
+docker run -d -p 5575:80 --name gatus_cyrus_coding_assignment14 gatus_cyrus_assignment14
 ```
 
-Then replace only this assignment container:
+For a build without cached build steps:
 
 ```bash
-docker stop gatus_cyrus_coding_assignment13
-docker rm gatus_cyrus_coding_assignment13
-docker run -d -p 8018:80 --name gatus_cyrus_coding_assignment13 gatus_cyrus_assignment13
+docker build --no-cache -t gatus_cyrus_assignment14 .
 ```
 
-To verify a build without cached build steps:
+Refresh the browser after replacing the container.
 
-```bash
-docker build --no-cache -t gatus_cyrus_assignment13 .
+## Portfolio pages
+
+| Page            | Content                                                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| Home            | Introduction, background, and project approach                                                  |
+| Work            | Five projects with descriptions, images, repository links, and technology lists                 |
+| Skills          | Frontend, backend, APIs, testing, technical support, and collaboration                          |
+| Resources       | Documentation references with explanations connected to the projects                            |
+| Developer Setup | VS Code, Ubuntu terminal, font preference, version control, testing, and production environment |
+
+The site uses hash-based navigation:
+
+- /#home
+- /#work
+- /#skills
+- /#resources
+- /#setup
+
+The navigation supports direct links and browser history without requiring
+a separate backend route for each page.
+
+## Featured projects
+
+- The Good Baker: promotional website for a Filipino bakery.
+- The Sifted Brewery: PHP and MySQL cafe content management system.
+- Winnipeg Street Closure Locator: JavaScript and Leaflet mapping application.
+- Kanto Pokédex: Rails application with CSV imports, associations, search,
+  and encounter information.
+- CyBuild: mock custom-PC business website.
+
+Project content is maintained in src/portfolio/projects.ts.
+The descriptions are based on the student's projects and supplied material.
+
+## Component library integration
+
+The portfolio reuses these library components:
+
+| Component | Portfolio use                            |
+| --------- | ---------------------------------------- |
+| Button    | Homepage action                          |
+| Label     | Page introduction labels                 |
+| Text      | Descriptive content throughout the pages |
+| HeroImage | Homepage hero                            |
+| Card      | Featured project cards                   |
+
+Portfolio-specific styled wrappers adjust Button, Label, and Text colours
+without changing the library's original Storybook defaults.
+
+The full 13-component library remains in src/components with its stories,
+props, tests, and exports.
+
+Each component folder contains:
+
+```text
+ComponentName.tsx
+ComponentName.types.tsx
+ComponentName.stories.tsx
+ComponentName.tests.tsx
+Index.ts
 ```
 
-## Dockerfile explanation
+Portfolio layout styles are in src/portfolio/Portfolio.styles.tsx.
+Navigation and page content are in src/App.tsx.
 
-The Node build stage:
+## Local development
 
-1. Uses /gatus_cyrus_ui_garden_build_checks as its working directory.
-2. Runs npm ci using the committed dependency lockfile.
-3. Runs npm run check.
-4. Runs npm run build.
+Development uses Node.js 24, npm, and Git.
 
-HUSKY=0 disables Git hook installation inside Docker because .git is
-not part of the build context. It does not disable the explicit checks.
-
-CI=true enables CI behaviour during tests and the production build.
-
-The final Nginx stage contains the production website, rather than
-the development server or Node dependency tree.
-
-nginx.conf serves files from the required working directory.
-EXPOSE 80 documents the internal port; docker run publishes it as 8018.
-
-## Local development setup
-
-For Windows, open Ubuntu from PowerShell:
+On Windows, open Ubuntu from PowerShell:
 
 ```powershell
 wsl -d Ubuntu
 ```
 
-The existing development project is:
+For the existing development copy:
 
 ```bash
 cd ~/projects/gatus_cyrus_ui_garden
-git switch assignment13
 ```
 
-For a fresh clone, use the clone instructions above.
+For a fresh clone, follow the branch-specific clone instructions above.
 
-Development uses Node.js 24. Check the tools:
-
-```bash
-node --version
-npm --version
-git --version
-```
-
-Install the locked dependencies:
+Install dependencies:
 
 ```bash
 npm ci
 ```
 
-The package.json prepare script runs Husky to install local Git hooks.
+The prepare script installs Husky hooks when working in a Git clone.
 
-Verify:
+Start the React development server:
+
+```bash
+BROWSER=none npm start
+```
+
+Open http://localhost:3000.
+Press Ctrl+C to stop.
+
+To open the project in VS Code:
+
+```bash
+code .
+```
+
+The preferred font is Times New Roman.
+The website falls back to Times or the device's serif font when necessary.
+
+## Storybook
+
+Start Storybook:
+
+```bash
+npm run storybook -- --no-open
+```
+
+Open http://localhost:6006.
+
+Under Library, inspect Button, Label, Text, HeroImage, and Card to demonstrate
+the components used in the portfolio.
+
+Use Controls to change props. Compare Default and Disabled stories.
+The other library components remain available under Library as well.
+
+Press Ctrl+C to stop.
+
+Build static Storybook documentation:
+
+```bash
+npm run build-storybook
+```
+
+Output: storybook-static/
+
+Storybook is separate from the Docker-served portfolio.
+Its original component stories show the library defaults.
+
+## Quality checks and tests
+
+Run all checks:
+
+```bash
+npm run check
+```
+
+This runs, in order:
+
+1. Prettier formatting check.
+2. ESLint with zero warnings allowed.
+3. TypeScript validation.
+4. Jest and React Testing Library tests.
+
+Individual commands:
+
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test:ci
+```
+
+Apply formatting:
+
+```bash
+npm run format
+```
+
+Current verified result: 39 passing tests across 14 suites.
+
+The component tests cover visibility, disabled backgrounds, and selected
+interactions. Portfolio tests cover the introduction, navigation to Work,
+project link count, and Developer Setup content.
+
+The test command discovers both .test.tsx and .tests.tsx files.
+
+Tests do not replace manual browser checks for layout, image loading,
+readability, or all external links.
+
+## Husky
+
+Normal local commits run npm run check through .husky/pre-commit.
+
+Verify installation:
 
 ```bash
 git config --get core.hooksPath
@@ -199,257 +326,212 @@ git config --get core.hooksPath
 
 Expected: .husky/\_
 
-Use a Git clone for pre-commit demonstrations. A ZIP download has no
-Git repository and cannot demonstrate commits until Git is initialized.
-
-## Quality tools and commands
-
-Tools added for Assignment 13:
-
-```bash
-npm install --save-dev --save-exact eslint@8.57.1 prettier@3.6.2 husky@9.1.7 eslint-config-prettier@9.1.0
-```
-
-ESLint 8 is used for compatibility with CRA's existing ESLint configuration.
-
-Husky was initialized with:
-
-```bash
-npx husky init
-```
-
-The generated .husky/pre-commit was replaced with:
-
-```sh
-npm run check
-```
-
-For an existing clone, use npm ci rather than repeating initialization.
-
-| Command                 | Purpose                                      |
-| ----------------------- | -------------------------------------------- |
-| npm run format          | Apply Prettier formatting                    |
-| npm run format:check    | Check formatting without changing files      |
-| npm run lint            | ESLint checks with zero warnings allowed     |
-| npm run typecheck       | TypeScript validation without emitting files |
-| npm run test:ci         | All tests, without watch mode                |
-| npm run check           | Run all four checks sequentially             |
-| npm run build           | Build the optimized CRA showcase             |
-| npm run build-storybook | Build static Storybook documentation         |
-
-Run the complete pipeline:
-
-```bash
-npm run check
-```
-
-Expected: formatting, lint, and TypeScript pass; 37 tests pass
-across 14 suites.
-
-The test pattern discovers both .test.tsx and .tests.tsx files.
-This includes all component tests and the showcase interaction test.
-
-## Husky pre-commit behaviour
-
-Every normal commit runs npm run check.
-
-The pipeline stops at the first failed command. The commit is rejected
-with a nonzero exit status.
-
-The hook checks the working tree. Stage the intended final changes
-before committing. GitHub Actions independently checks the committed
-snapshot after it is pushed.
-
-Inspect and commit changes:
+Review and commit changes:
 
 ```bash
 git status --short
 git diff
 git add .
-git commit -m "Describe the changes"
+git commit -m "Describe the completed changes"
 ```
 
-The following failures were verified with real attempted commits:
+A failing check rejects the commit.
+Hooks check the working tree, so stage the intended final changes.
 
-- An unformatted JSON file was rejected by Prettier.
-- An undefined JavaScript variable was rejected by ESLint.
-- A deliberately failing test was rejected by Jest.
+The earlier Assignment 13 work verified formatting, lint, and test rejection
+with deliberate failures. Its separate demo branch is intentionally failing
+and must not be merged into assignment14.
 
-All demonstration files were removed afterward.
+## GitHub Actions pipeline
 
-TypeScript checking was also added because CRA's ESLint configuration
-leaves some TypeScript correctness checks to the TypeScript compiler.
+Workflow: .github/workflows/quality-checks.yml
 
-### Reproduce a formatting rejection
+Workflow name: Assignment 14 Portfolio Checks
 
-Start with a clean staging area. Ensure quality-check-demo.json does
-not already exist.
+The workflow runs on pushes and pull requests. It:
+
+1. Checks out the committed source.
+2. Installs locked dependencies with Node.js 24.
+3. Runs all quality checks and tests.
+4. Builds the production portfolio.
+5. Builds Storybook.
+6. Builds the Docker image.
+7. Starts the required container at port 5575.
+8. Checks the HTTP response and compares served project images and logo
+   with the committed assets.
+9. Checks the working directory.
+10. Shows logs and removes the temporary container.
+
+This is a continuous integration and delivery-validation pipeline.
+It does not automatically deploy to a public hosting service.
+
+A failed command marks the run as failed. GitHub Actions checks the pushed
+snapshot even if a local hook was bypassed.
+
+Branch protection is separate: status checks alone do not prevent pushes
+or enforce merge restrictions. Email notifications depend on GitHub settings.
+
+Assignment 14 remote workflow verification is pending publication.
+
+## Manual acceptance checklist
+
+Before submission, check the Docker website at http://localhost:5575:
+
+- All five pages open from navigation.
+- Back and Forward work.
+- Refreshing /#work keeps the Work page.
+- The homepage action opens Work.
+- All five project images and the CG logo load.
+- Every project link points to the intended repository.
+- Resource links open the intended documentation.
+- Layout adapts to a narrow screen without page overflow.
+- Keyboard focus is visible.
+- The skip link moves focus to the main content.
+- Text remains readable and is free of draft placeholders.
+
+## Presentation walkthrough
+
+### 1. Start the production site
+
+Open Docker Desktop, then Ubuntu.
 
 ```bash
-printf '{"demo":true}' > quality-check-demo.json
-git add -- quality-check-demo.json
-git commit -m "Demonstrate formatting rejection"
+cd ~/projects/gatus_cyrus_ui_garden
+docker start gatus_cyrus_coding_assignment14
 ```
 
-Expected: Prettier fails and no commit is created.
+Open http://localhost:5575.
 
-Clean up after the expected rejection:
+Explain that this is a CRA production build served by Nginx.
+
+### 2. Walk through the portfolio
+
+- Home: introduce the developer and project approach.
+- Work: show all five projects, screenshots, technology lists, and links.
+- Skills: connect technical skills to specific projects and work experience.
+- Resources: explain how documentation relates to the technologies used.
+- Developer Setup: explain the editor, terminal, font, and workflow.
+- Resize the browser and demonstrate navigation.
+
+### 3. Prove Docker configuration
 
 ```bash
-git restore --staged -- quality-check-demo.json
-rm -- quality-check-demo.json
+docker ps --filter name=gatus_cyrus_coding_assignment14
+docker exec gatus_cyrus_coding_assignment14 pwd
+curl -I http://127.0.0.1:5575
 ```
 
-Verify recovery:
+Point out the container name, port, working directory, and HTTP 200 response.
+
+### 4. Show component reuse
 
 ```bash
-npm run check
+code .
 ```
 
-## GitHub Actions
+Show imports and usage of Button, Label, Text, HeroImage, and Card in App.tsx.
+Show the related library folders and portfolio-specific styled wrappers.
 
-Workflow file: .github/workflows/quality-checks.yml
-
-The workflow runs on:
-
-- Pushes to any branch.
-- Pull requests.
-- Manual workflow dispatch where available.
-
-It uses an Ubuntu runner with Node.js 24 and performs:
-
-1. Repository checkout.
-2. npm ci.
-3. npm run check.
-4. npm run build.
-
-HUSKY=0 skips installing developer hooks on the runner.
-The remote workflow explicitly executes all checks regardless of
-whether local commit hooks ran.
-
-A failed command fails the workflow, producing a red failure status
-and diagnostic logs in the repository's Actions tab.
-
-Email notifications depend on the user's GitHub notification settings.
-Review the repository's Actions tab to confirm the result.
-
-Local hooks can be bypassed. GitHub Actions detects failures after a
-push; it does not prevent the push itself. To block merging failed
-changes, configure branch protection or a ruleset requiring the
-"Quality checks and production build" status check.
-
-Remote workflow verification completed:
-
-- assignment13, commit 0fad001: all quality checks and the production build passed.
-- assignment13-ci-demo, commit aa75c6e: Husky was deliberately bypassed.
-  GitHub Actions detected the intentional failing test: 1 failed and
-  37 passed. The production build was skipped.
-- The demonstration branch is intentionally failing and must not be merged.
-
-View the successful and failed runs:
-https://github.com/Zyo-yo/gatus_cyrus_ui_garden/actions
-
-## Run the component library locally
-
-React development showcase:
-
-```bash
-BROWSER=none npm start
-```
-
-Open http://localhost:3000. Press Ctrl+C to stop.
-
-Storybook:
+### 5. Demonstrate Storybook
 
 ```bash
 npm run storybook -- --no-open
 ```
 
-Open http://localhost:6006. Press Ctrl+C to stop.
+Open http://localhost:6006.
+Show the major reused components, their controls, and disabled states.
+Press Ctrl+C afterward.
 
-The production Docker showcase is separately available at
-http://localhost:8018.
+### 6. Demonstrate checks
 
-## Presentation walkthrough
+```bash
+npm run check
+```
 
-1. Open Docker Desktop and Ubuntu.
+Explain formatting, linting, TypeScript, and the passing tests.
+Show .husky/pre-commit.
 
-2. Enter the project:
+### 7. Explain the delivery pipeline
 
-   ```bash
-   cd ~/projects/gatus_cyrus_ui_garden
-   ```
+Show .github/workflows/quality-checks.yml and its run in GitHub's Actions tab.
+Explain that GitHub checks the source on a separate machine and verifies
+the production container.
 
-3. Start the existing container:
+### 8. Show the build process
 
-   ```bash
-   docker start gatus_cyrus_coding_assignment13
-   ```
+```bash
+npm run build
+npm run build-storybook
+```
 
-4. Open http://localhost:8018. Demonstrate the component library and
-   its global disabled toggle.
+These builds may be prepared before presenting if time is limited.
+Show Dockerfile and nginx.conf.
 
-5. Prove the required container settings:
+### 9. Finish
 
-   ```bash
-   docker ps --filter name=gatus_cyrus_coding_assignment13
-   docker exec gatus_cyrus_coding_assignment13 pwd
-   curl -I http://127.0.0.1:8018
-   ```
+```bash
+docker stop gatus_cyrus_coding_assignment14
+```
 
-6. Run the quality checks:
+## Troubleshooting
 
-   ```bash
-   npm run check
-   ```
+### Docker cannot connect
 
-   Explain that formatting, code linting, TypeScript, and tests all pass.
+Open Docker Desktop and wait for its engine. For WSL, enable Ubuntu under
+Settings > Resources > WSL Integration and open a fresh Ubuntu terminal.
 
-7. Show .husky/pre-commit and reproduce the formatting rejection using
-   the commands above. Remove the demonstration file afterward.
+```bash
+docker info
+```
 
-8. Open .github/workflows/quality-checks.yml and explain that the remote
-   runner repeats the checks even if local hooks are bypassed.
+### Image name entered as a command
 
-9. Open GitHub's Actions tab. Show a verified successful workflow run
-   and, once demonstrated, a failed run with its diagnostic logs.
+gatus_cyrus_assignment14 is an image name, not an executable.
+Use it in docker build or docker run as shown above.
 
-10. Show Dockerfile. Explain that quality checks run before the
-    production build and Nginx serves the final output.
+### Container does not exist
 
-11. Stop the container when finished:
+Use the docker run command to create it before using docker start.
 
-    ```bash
-    docker stop gatus_cyrus_coding_assignment13
-    ```
+### Port 5575 is occupied
 
-## Known limitations
+Inspect running containers:
 
-npm reports vulnerabilities in the existing dependency tree.
-These have not been resolved by formatting or passing tests.
+```bash
+docker ps
+```
 
-Inspect them separately:
+Identify the application using the port. Do not stop unrelated containers
+without checking what they are.
+
+### Website shows old changes
+
+Rebuild the image and replace the assignment container.
+Editing source does not update an existing production container.
+
+### npm reports vulnerabilities
+
+The inherited dependency tree has audit findings.
+Passing quality checks does not resolve those findings.
 
 ```bash
 npm audit
 ```
 
-Do not apply npm audit fix --force without reviewing its breaking changes.
+Review updates before applying breaking changes.
 
 ## Submission
 
-- Submit Dockerfile and this README through LEARN.
-- Include the assignment13 branch link.
-- Keep nginx.conf, package.json, package-lock.json, source, quality
-  configuration, Husky hook, and workflow committed in the repository.
-- Do not submit node_modules or generated build folders.
-- Confirm GitHub Actions results before submission.
-- Confirm the LEARN submission receipt.
+Submit through LEARN:
 
-## References
+1. Dockerfile from the assignment14 branch.
+2. This README.md.
+3. The working assignment14 repository link.
 
-- Husky: https://typicode.github.io/husky/
-- Prettier: https://prettier.io/docs/install
-- ESLint: https://eslint.org/docs/v8.x/
-- GitHub Actions: https://docs.github.com/en/actions
-- Docker: https://docs.docker.com/
+The repository must also contain nginx.conf, package.json, package-lock.json,
+source, public images, Storybook configuration, Husky hook, quality
+configuration, and the GitHub Actions workflow.
+
+Do not upload node_modules or generated builds.
+
+Confirm the final GitHub Actions result and LEARN submission receipt.
